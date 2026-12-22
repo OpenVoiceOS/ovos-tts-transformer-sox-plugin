@@ -7,8 +7,12 @@ name = "ovos-tts-transformer-sox-plugin"
 dynamic = ["version"]
 description = "manipulate TTS with sox"
 license = "Apache-2.0"
+requires-python = ">=3.11"
 authors = [
     {name = "JarbasAI", email = "jarbasai@mailfence.com"}
+]
+dependencies = [
+    "ovos-plugin-manager>=2.1.0,<4.0.0",
 ]
 
 [project.urls]
