@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a1](https://github.com/OpenVoiceOS/ovos-tts-transformer-sox-plugin/tree/0.0.1a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-transformer-sox-plugin/compare/0.0.0a4...0.0.1a1)
+
+**Merged pull requests:**
+
+- fix: declare the ovos-plugin-manager dependency [\#5](https://github.com/OpenVoiceOS/ovos-tts-transformer-sox-plugin/pull/5) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.0a4](https://github.com/OpenVoiceOS/ovos-tts-transformer-sox-plugin/tree/0.0.0a4) (2026-09-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-transformer-sox-plugin/compare/0.0.0a3...0.0.0a4)
