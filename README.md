@@ -37,7 +37,7 @@ For the parameters of each effect, read the docstrings in the code and the [SoX 
 
 ## Requirements
 
-- Python 3.6 or later
+- Python 3.11 or later
 - SoX
 
 Install SoX and make sure it is on your system's PATH. The plugin calls the `sox` executable directly.
@@ -50,24 +50,22 @@ pip install ovos-tts-transformer-sox-plugin
 
 ## Usage
 
-[OVOS](https://openvoiceos.org) loads this plugin as a TTS transformer through the `opm.transformer.tts` entry point. Configure the effects to apply in your TTS configuration:
+[OVOS](https://openvoiceos.org) loads this plugin as a TTS transformer through the `opm.transformer.tts` entry point. Configure the effects in the `tts_transformers` section of `mycroft.conf`:
 
 ```json
 {
-  "tts": {
-    "transformers": {
-      "ovos-tts-transformer-sox": {
-        "default_effects": {
-          "reverb": {},
-          "pitch": {"n_semitones": 2}
-        }
+  "tts_transformers": {
+    "ovos-tts-transformer-sox-plugin": {
+      "default_effects": {
+        "reverb": {},
+        "pitch": {"n_semitones": 2}
       }
     }
   }
 }
 ```
 
-Each key under `default_effects` names an effect, and its value holds the keyword arguments for that effect.
+Each key under `default_effects` names an effect, and its value holds the keyword arguments for that effect. When sox reports an error, the log shows it and the speech plays without effects.
 
 ## Related projects
 

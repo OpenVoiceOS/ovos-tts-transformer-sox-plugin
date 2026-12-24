@@ -1,6 +1,11 @@
-from distutils.spawn import find_executable
-from os.path import isfile, join, exists
+import random
+import shutil
+import subprocess
+from os.path import exists
+from typing import Tuple
+
 from ovos_plugin_manager.templates.transformers import TTSTransformer
+from ovos_utils.log import LOG
 
 
 class SoxTTSTransformer(TTSTransformer):
@@ -8,16 +13,19 @@ class SoxTTSTransformer(TTSTransformer):
 
     def __init__(self, name="ovos-tts-transformer-sox", priority=50, config=None):
         super().__init__(name, priority, config)
+        if shutil.which("sox") is None:
+            raise ImportError("could not find 'sox' executable")
         self.default_effects = self.config.get("default_effects", {})
 
-    def transform(self, wav_file: str, context: dict = None) -> str:
+    def transform(self, wav_file: str, context: dict = None) -> Tuple[str, dict]:
         """
         Optionally transform passed wav_file and return path to transformed file
         :param wav_file: path to wav file generated in TTS stage
-        :returns: path to transformed wav file for playback
+        :param context: "effects" in it replaces the "default_effects" of the config
+        :returns: path to transformed wav file for playback, and the context
         """
-        context = context or {"effects": self.default_effects}
-        effects = context.get("effects") or {}
+        context = context or {}
+        effects = context.get("effects", self.default_effects) or {}
         # effects is a dict of {"effect_name": effect_kwargs}
         mut = TTSMutator(wav_file, effects)
         wav_file = mut.apply(wav_file + ".mutated.wav")
@@ -28,12 +36,14 @@ class TTSMutator:
     def __init__(self, sound_file: str, config: dict = None):
         self.config = config or {}
         self.sound_file = sound_file
-        sox = find_executable("sox")
+        sox = shutil.which("sox")
         if sox is None:
             raise ImportError("could not find 'sox' executable")
         self.effects = [sox, sound_file, sound_file]
 
-    def apply(self, output=None):
+    def apply(self, output=None) -> str:
+        """Run sox. Returns the path of the result, or of the source file when
+        there is no effect or sox fails."""
         if len(list(self.config.keys())):
             for effect in self.config:
                 params = self.config[effect]
@@ -90,13 +100,17 @@ class TTSMutator:
                 elif effect == "noisered":
                     self.noisered(**params)
             if output:
-                self.save(output)
+                return self.save(output)
+        return self.sound_file
 
     def save(self, out_path=None):
         out_path = out_path or self.sound_file
         self.effects[2] = out_path
-        subprocess.call(self.effects, stdout=subprocess.PIPE,
-                        stderr=subprocess.STDOUT)
+        sox = subprocess.run(self.effects, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True)
+        if sox.returncode:
+            LOG.error(f"sox failed, the audio does not change: {sox.stdout}")
+            return self.sound_file
         return out_path
 
     def pitch(self, n_semitones, quick=False):
@@ -824,7 +838,8 @@ class TTSMutator:
             raise TypeError("tf_points must be a list.")
         if len(tf_points) == 0:
             raise ValueError("tf_points must have at least one point.")
-        if any(not isinstance(pair, tuple) for pair in tf_points):
+        # a JSON file has lists and no tuples
+        if any(not isinstance(pair, (tuple, list)) for pair in tf_points):
             raise ValueError("elements of tf_points must be pairs")
         if any(len(pair) != 2 for pair in tf_points):
             raise ValueError("Tuples in tf_points must be length 2")
